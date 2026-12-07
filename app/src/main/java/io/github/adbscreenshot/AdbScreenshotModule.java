@@ -5,17 +5,28 @@ import android.app.AlertDialog;
 import android.util.Log;
 
 import java.lang.reflect.Method;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
-import io.github.libxposed.api.XposedInterface;
 import io.github.libxposed.api.XposedModule;
 
 /**
- * LSPosed module entry point enabling unrestricted ADB screenshots (via both
- * `cmd window screenshot` and standard `screencap`) without triggering capture detection.
+ * LSPosed / LSPatch module entry point enabling unrestricted screenshots via both
+ * ADB ({@code cmd window screenshot} and {@code screencap}) and offline Power + Volume Down
+ * without triggering capture detection.
  */
 public final class AdbScreenshotModule extends XposedModule {
     static final String TAG = "AdbScreenshot";
+    private static final Set<String> SYSTEM_UI_PACKAGES = new HashSet<>(Arrays.asList(
+            "com.android.systemui",
+            "com.miui.screenshot",
+            "com.oplus.screenshot",
+            "com.oplus.appplatform",
+            "com.flyme.systemuiex",
+            "com.oplus.screenrecorder"
+    ));
     private static volatile AdbScreenshotModule instance;
 
     @Override
@@ -65,7 +76,11 @@ public final class AdbScreenshotModule extends XposedModule {
 
     @Override
     public void onPackageReady(PackageReadyParam param) {
-        if (param.isFirstPackage() && "io.github.adbscreenshot".equals(param.getPackageName())) {
+        if (!param.isFirstPackage()) {
+            return;
+        }
+        String packageName = param.getPackageName();
+        if ("io.github.adbscreenshot".equals(packageName)) {
             try {
                 Method onResume = Activity.class.getDeclaredMethod("onResume");
                 hook(onResume).intercept(chain -> {
@@ -73,7 +88,7 @@ public final class AdbScreenshotModule extends XposedModule {
                     if (activity != null) {
                         new AlertDialog.Builder(activity)
                                 .setTitle("ADB Screenshot")
-                                .setMessage("Incorrect module scope. Remove this app from LSPosed scope and keep only System Framework.")
+                                .setMessage("Remove this module app from LSPosed scope.")
                                 .setCancelable(false)
                                 .setPositiveButton("OK", (d, w) -> System.exit(0))
                                 .show();
@@ -82,6 +97,17 @@ public final class AdbScreenshotModule extends XposedModule {
                 });
             } catch (Throwable ignored) {
             }
+            return;
+        }
+
+        if (SYSTEM_UI_PACKAGES.contains(packageName)) {
+            SecureCaptureHooks.installSystemUiHooks(this, packageName, param.getClassLoader());
+            return;
+        }
+
+        if (!"android".equals(packageName)) {
+            AppCaptureHooks.install(this, param.getClassLoader());
+            logInfo("Installed app-level capture bypass hooks in " + packageName);
         }
     }
 

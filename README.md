@@ -9,6 +9,11 @@ An LSPosed module (libxposed API 101/102) for taking screenshots over ADB, inclu
   - Streams PNG bytes to `stdout` (`adb exec-out`) or writes directly to a file path via `ShellCallback.openFile`.
 - **Standard `adb shell screencap` support**:
   - Hooks `WindowState.isSecureLocked()`, `WindowManagerService.getDisableSecureWindows()`, and `SurfaceControl.Transaction.setSecure()` so SurfaceFlinger does not mark layers as `SECURE` and `adb shell screencap` / `adb exec-out screencap -p` work without blackouts.
+- **Offline hardware-button screenshots (Power + Volume Down)**:
+  - Hooks SystemUI (`com.android.systemui`) and OEM screenshot packages (`com.miui.screenshot`, `com.oplus.screenshot`, `com.flyme.systemuiex`, etc.) alongside `system_server` so hardware-button screenshots work offline without ADB.
+- **Rootless app-level bypass (LSPatch + Shizuku)**:
+  - When injected into a target app via a Modern-Xposed-API-compatible LSPatch build + Shizuku (without Magisk/root), strips `FLAG_SECURE` in `Window.setFlags`, `Window.setAttributes`, `WindowManagerGlobal.addView`/`updateViewLayout`, and `SurfaceView.setSecure`, and suppresses in-app screenshot/recording callbacks (`Activity.registerScreenCaptureCallback`, `WindowManagerImpl.addScreenRecordingCallback`).
+  - *Limitation:* Without Magisk/root, `system_server` and `SystemUI` cannot be hooked by Shizuku alone, so `cmd window screenshot` and unpatched system-wide `FLAG_SECURE` bypass require Magisk + LSPosed. App-level patching only affects patched APKs and may be blocked by apps with signature checks.
 - **Capture detection bypass**:
   - Suppresses `WindowManagerService.notifyScreenshotListeners`, `ActivityTaskManagerService.registerScreenCaptureObserver`, `WindowManagerService.registerScreenRecordingCallback`, and `ScreenRecordingCallbackController.dispatchCallbacks`.
 - **Hot reload support**:
@@ -24,7 +29,8 @@ An LSPosed module (libxposed API 101/102) for taking screenshots over ADB, inclu
    ```bash
    adb install -r app/build/outputs/apk/release/app-release.apk
    ```
-2. Open **LSPosed Manager**, enable **ADB Screenshot** (scope is automatically set to **System Framework** / `system`), and reboot.
+2. **Rooted (Magisk + LSPosed):** Open **LSPosed Manager**, enable **ADB Screenshot** (scope: **System Framework** and **System UI**), and reboot.
+3. **Non-root (LSPatch + Shizuku):** Patch a target app APK using a Modern-Xposed-API-compatible LSPatch build with this module APK embedded or selected as a local module (only affects patched apps; `cmd window screenshot` and system-wide bypass require root/Magisk).
 
 ## Usage
 

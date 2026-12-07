@@ -37,6 +37,26 @@ final class SecureCaptureHooks {
         hookVendorExtensions(module, classLoader);
     }
 
+    static void installSystemUiHooks(
+            AdbScreenshotModule module,
+            String packageName,
+            ClassLoader classLoader
+    ) {
+        hookScreenCaptureArgs(module, classLoader);
+        hookScreenshotHardwareBuffer(module, classLoader);
+        if ("com.android.systemui".equals(packageName)) {
+            hookOptionalBoolean(module, classLoader,
+                    "com.android.systemui.screenshot.ScreenshotPolicyImpl",
+                    "isManagedProfile", false);
+        }
+        if (packageName.startsWith("com.oplus.") || packageName.startsWith("com.heytap.")) {
+            hookOptionalBoolean(module, classLoader,
+                    "com.oplus.screenshot.OplusScreenCapture$ScreenshotHardwareBuffer",
+                    "containsSecureLayers", false);
+        }
+        module.logInfo("Installed SystemUI/screenshot hooks for " + packageName);
+    }
+
     private static void deoptimizeWindowManager(AdbScreenshotModule module, ClassLoader classLoader) {
         try {
             deoptimizeNamed(module, classLoader.loadClass("com.android.server.wm.WindowStateAnimator"),

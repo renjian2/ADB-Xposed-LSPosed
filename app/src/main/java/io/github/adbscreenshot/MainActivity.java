@@ -43,9 +43,13 @@ public final class MainActivity extends Activity {
         TextView info = new TextView(this);
         info.setPadding(0, pad / 2, 0, pad);
         info.setText(
-                "1. Enable this module in LSPosed Manager (scope: System Framework).\n"
-                        + "2. Reboot once after enabling.\n"
-                        + "3. Run any of the ADB commands below:"
+                "Rooted (Magisk + LSPosed):\n"
+                        + "1. Enable this module in LSPosed Manager (scope: System Framework & System UI).\n"
+                        + "2. Reboot once. Both offline Power + Volume Down and ADB screenshots work.\n\n"
+                        + "Non-root (LSPatch + Shizuku):\n"
+                        + "Patch a target app APK with LSPatch + this module (requires Modern Xposed API support) "
+                        + "for offline Power + Volume Down screenshots inside that patched app.\n\n"
+                        + "ADB Commands:"
         );
         info.setTextSize(15f);
         root.addView(info);
