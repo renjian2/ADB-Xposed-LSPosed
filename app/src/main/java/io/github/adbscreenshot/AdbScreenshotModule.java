@@ -106,7 +106,7 @@ public final class AdbScreenshotModule extends XposedModule {
         }
 
         if (!"android".equals(packageName)) {
-            AppCaptureHooks.install(this, param.getClassLoader());
+            AppCaptureHooks.install(new ModernHookBridge(this), param.getClassLoader());
             logInfo("Installed app-level capture bypass hooks in " + packageName);
         }
     }

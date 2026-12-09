@@ -43,4 +43,5 @@ android {
 
 dependencies {
     compileOnly("io.github.libxposed:api:102.0.0")
+    compileOnly("de.robv.android.xposed:api:82")
 }

@@ -47,8 +47,8 @@ public final class MainActivity extends Activity {
                         + "1. Enable this module in LSPosed Manager (scope: System Framework & System UI).\n"
                         + "2. Reboot once. Both offline Power + Volume Down and ADB screenshots work.\n\n"
                         + "Non-root (LSPatch + Shizuku):\n"
-                        + "Patch a target app APK with LSPatch + this module (requires Modern Xposed API support) "
-                        + "for offline Power + Volume Down screenshots inside that patched app.\n\n"
+                        + "Patch a target app APK with LSPatch + this module (supports both Legacy API 82 and Modern Xposed API) "
+                        + "for offline Power + Volume Down and adb screencap inside that patched app.\n\n"
                         + "ADB Commands:"
         );
         info.setTextSize(15f);
